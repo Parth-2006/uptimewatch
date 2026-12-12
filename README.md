@@ -34,6 +34,7 @@ echo %errorlevel%      # Windows cmd
 
 ## Example output
 ![Sample output](screenshot.png)
+![All sites up](screenshot2.png)
 
 ## sites.txt format
 One URL per line. Blank lines and lines starting with `#` are ignored.

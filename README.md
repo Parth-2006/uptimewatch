@@ -3,85 +3,227 @@
 ![Tests](https://github.com/Parth-2006/uptimewatch/actions/workflows/test.yml/badge.svg)
 ![Monitor](https://github.com/Parth-2006/uptimewatch/actions/workflows/monitor.yml/badge.svg)
 
-A small Python tool that checks whether websites are up and how fast they respond. It saves every check to a history file, runs in Docker, and is automated with GitHub Actions, which checks the sites every 30 minutes and commits the results back to this repo.
+A Python-based website uptime monitoring tool that checks whether websites are accessible and measures their response times. It records every check in a JSON history file, supports Docker, and uses GitHub Actions for automated testing and scheduled monitoring.
 
 ## Features
-- Reads URLs from `sites.txt` (change the file, not the code)
-- Shows UP/DOWN, HTTP status code and response time in milliseconds
-- Treats status codes >= 400 as DOWN; timeouts and connection errors are also DOWN and never crash the run
-- Exit code `1` if any site is down, `0` if all are up
-- Appends every check to a JSON history file (a missing or corrupted file never crashes the script)
-- Configurable through environment variables
-- Runs in Docker with volumes for config and results
-- Unit tests (pytest) and linting (ruff) on every push
-- Scheduled monitoring with GitHub Actions
-- Optional `--json` output
 
-## Run locally
+- Reads website URLs from `sites.txt` without requiring code changes.
+- Checks website availability and measures response time in milliseconds.
+- Displays UP/DOWN status and HTTP response codes.
+- Treats HTTP status codes >= 400 as DOWN.
+- Handles timeouts and connection errors without crashing.
+- Returns exit code `1` if any website is down and `0` if all websites are up.
+- Stores monitoring results in a JSON history file.
+- Handles missing or corrupted history files.
+- Supports configuration through environment variables.
+- Runs inside Docker with configurable volumes.
+- Includes automated unit tests using pytest and linting using Ruff.
+- Uses GitHub Actions for automated testing and scheduled monitoring.
+- Supports optional JSON output using `--json`.
+
+## Project Structure
+
+```text
+uptimewatch/
+│
+├── .github/
+│   └── workflows/
+│       ├── test.yml
+│       └── monitor.yml
+│
+├── tests/
+│   └── test_check.py
+│
+├── data/
+│   └── history.json
+│
+├── check.py
+├── sites.txt
+├── Dockerfile
+├── .dockerignore
+├── requirements.txt
+├── requirements-dev.txt
+├── pytest.ini
+├── ruff.toml
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12 or later
+- Git
+- Docker (optional)
+
+### Run Locally
+
+Clone the repository:
+
 ```bash
 git clone https://github.com/Parth-2006/uptimewatch.git
 cd uptimewatch
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Run the uptime checker:
+
+```bash
 python check.py
+```
+
+For JSON output:
+
+```bash
 python check.py --json
 ```
-Check the exit code with `echo $LASTEXITCODE` (PowerShell), `echo %errorlevel%` (cmd) or `echo $?` (Linux/macOS).
+
+Check the exit code:
+
+**PowerShell:**
+```powershell
+echo $LASTEXITCODE
+```
+
+**Windows CMD:**
+```cmd
+echo %errorlevel%
+```
+
+**Linux/macOS:**
+```bash
+echo $?
+```
 
 ## Run with Docker
-Build the image:
+
+Build the Docker image:
+
 ```bash
 docker build -t uptimewatch .
 ```
 
-Run it and keep the results on your machine through a volume.
+Run the container and store monitoring results on your machine.
 
-PowerShell:
+**PowerShell:**
+
 ```powershell
 docker run --rm -v ${PWD}/results:/app/results uptimewatch
 ```
-Linux/macOS/Git Bash:
+
+**Linux/macOS/Git Bash:**
+
 ```bash
 docker run --rm -v "$(pwd)/results:/app/results" uptimewatch
 ```
 
-Change the timeout without rebuilding:
+### Change the Timeout
+
+The timeout can be changed without rebuilding the image:
+
 ```powershell
 docker run --rm -e TIMEOUT=2 -v ${PWD}/results:/app/results uptimewatch
 ```
 
-Use your own `sites.txt` without rebuilding:
+### Use a Custom Sites File
+
 ```powershell
 docker run --rm -v ${PWD}/sites.txt:/app/sites.txt -v ${PWD}/results:/app/results uptimewatch
 ```
 
-Each run adds new entries to `results/history.json` instead of replacing the old ones.
+Each execution appends new monitoring results to `results/history.json` instead of replacing previous records.
 
 ## Configuration
-| Variable | Default | Meaning |
-|----------|---------|---------|
+
+The application supports the following environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
 | `TIMEOUT` | `5` | Request timeout in seconds |
-| `SITES_FILE` | `sites.txt` | File with one URL per line |
-| `RESULTS_FILE` | `results/history.json` | Where the history is stored |
+| `SITES_FILE` | `sites.txt` | File containing website URLs |
+| `RESULTS_FILE` | `results/history.json` | Location where monitoring history is stored |
 
-## Automation (GitHub Actions)
-| Workflow | Trigger | What it does |
-|----------|---------|--------------|
-| `test.yml` | every push and pull request | Runs `ruff` and `pytest` |
-| `monitor.yml` | every 30 minutes, or manually via *Run workflow* | Runs the checker and commits results to `data/history.json` |
+## GitHub Actions Automation
 
-The monitor's commit step uses `if: always()`, so results are saved even when a site is down and the checker exits with code 1. Scheduled runs can be delayed by a few minutes.
+The project uses GitHub Actions for continuous integration and automated website monitoring.
 
-Results saved by the monitor are in [`data/history.json`](data/history.json).
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| Tests | Every push and pull request | Runs Ruff linting and pytest |
+| Monitor | Every 30 minutes or manual execution | Checks websites and commits results to `data/history.json` |
 
-## Tests
+### Monitoring Schedule
+
+The monitoring workflow uses the following cron expression:
+
+```yaml
+7,37 * * * *
+```
+
+This schedules monitoring at 7 and 37 minutes past every hour.
+
+The workflow also supports manual execution through the **Actions** tab using the **Run workflow** option.
+
+The commit step uses `if: always()` so monitoring results are saved even when the checker detects a website outage and exits with code `1`.
+
+Scheduled workflow execution may occasionally be delayed by GitHub Actions.
+
+### Monitoring History
+
+All automated monitoring results are stored in:
+
+[`data/history.json`](data/history.json)
+
+Each record contains:
+
+- Timestamp
+- Website URL
+- UP/DOWN status
+- HTTP status code
+- Response time in milliseconds
+- Error information, if applicable
+
+## Testing
+
+Install development dependencies:
+
 ```bash
 pip install -r requirements-dev.txt
-python -m ruff check .
-python -m pytest
 ```
-The tests cover invalid URLs, the status-code threshold, reading `sites.txt` (skipping blanks and comments), appending to history, a corrupted history file and invalid settings. None of them need internet access.
 
-## Example history entry
+Run Ruff:
+
+```bash
+python -m ruff check .
+```
+
+Run pytest:
+
+```bash
+python -m pytest -v
+```
+
+The test suite covers:
+
+- Invalid URLs
+- HTTP status-code thresholds
+- Reading website URLs from `sites.txt`
+- Skipping blank lines and comments
+- Appending results to monitoring history
+- Missing or corrupted history files
+- Invalid configuration settings
+
+The tests do not require an internet connection.
+
+## Example Monitoring Result
+
+An example entry from the monitoring history:
+
 ```json
 {
   "timestamp": "2026-12-13T09:15:03+00:00",
@@ -93,23 +235,58 @@ The tests cover invalid URLs, the status-code threshold, reading `sites.txt` (sk
 }
 ```
 
+## Exit Codes
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | All websites are UP |
+| `1` | At least one website is DOWN |
+| `2` | Sites file not found |
+
 ## Screenshots
-![Sample output](screenshot.png)
-![All sites up](screenshot2.png)
 
-## Exit codes
-| Code | Meaning |
-|------|---------|
-| 0 | All sites are up |
-| 1 | At least one site is down |
-| 2 | Sites file not found |
+### Application Output
 
-## Project structure
-```
-check.py                     the checker
-sites.txt                    URLs to monitor
-Dockerfile, .dockerignore    container setup
-tests/test_check.py          pytest tests
-.github/workflows/           test.yml and monitor.yml
-data/history.json            history saved by the scheduled monitor
-```
+**Sample monitoring output**
+
+![Sample Output](screenshot.png)
+
+**All websites up**
+
+![All Sites Up](screenshot2.png)
+
+### Week 2 – Docker and Monitoring History
+
+**Docker build and execution**
+
+![Week 2 Docker Build](week2-build.png)
+
+**Monitoring history**
+
+![Week 2 History](week2-history.png)
+
+### Week 3 – GitHub Actions Automation
+
+**GitHub Actions workflow runs**
+
+![Week 3 Actions](week3-actions.png)
+
+**Monitor workflow execution steps**
+
+![Week 3 Monitor Steps](week3-monitor-steps.png)
+
+**Automated monitoring history**
+
+![Week 3 History](week3-history.png)
+
+## Future Improvements
+
+- Add a web dashboard to visualize uptime statistics.
+- Generate uptime percentage and availability reports.
+- Add email or messaging notifications when a website goes down.
+- Support configurable monitoring intervals.
+- Store historical monitoring data in a database.
+
+---
+
+**Built with Python, Docker, pytest, Ruff and GitHub Actions.**

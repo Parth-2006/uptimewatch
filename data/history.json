@@ -46,5 +46,53 @@
     "status_code": null,
     "response_time_ms": 73,
     "error": "ConnectionError"
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://www.google.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 96,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://github.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 113,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://www.python.org",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 38,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://example.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 45,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://httpbin.org/status/404",
+    "status": "DOWN",
+    "status_code": 404,
+    "response_time_ms": 230,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-16T16:04:10+00:00",
+    "url": "https://this-site-does-not-exist-12345.com",
+    "status": "DOWN",
+    "status_code": null,
+    "response_time_ms": 63,
+    "error": "ConnectionError"
   }
 ]

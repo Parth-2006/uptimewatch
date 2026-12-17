@@ -125,4 +125,8 @@ Dockerfile, .dockerignore    container setup
 tests/                       pytest tests
 .github/workflows/           test.yml and monitor.yml
 data/                        history.json and state.json, saved by the monitor
+## Status page and alerts
+![Status page, all up](week4-status-up.png)
+![Status page, sites down](week4-status-down.png)
+![Discord alert](week4-discord-alert.png)
 ```

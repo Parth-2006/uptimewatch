@@ -3,5 +3,3 @@ https://www.google.com
 https://github.com
 https://www.python.org
 https://example.com
-https://httpbin.org/status/404
-https://this-site-does-not-exist-12345.com

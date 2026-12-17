@@ -17,3 +17,6 @@ screenshot*.jpg
 week*.png
 README.md
 .env
+site/
+build_page.py
+notify.py

@@ -2,11 +2,13 @@ name: Monitor
 
 on:
   schedule:
-    - cron: "7,37 * * * *"   # every 30 minutes
+    - cron: "*/30 * * * *"   # every 30 minutes
   workflow_dispatch:          # lets you run it by hand from the Actions tab
 
 permissions:
-  contents: write             # needed to commit results back with GITHUB_TOKEN
+  contents: write             # commit results back to the repo
+  pages: write                # deploy to GitHub Pages
+  id-token: write             # required by the Pages deploy action
 
 concurrency:
   group: monitor              # never run two monitor jobs at the same time
@@ -15,6 +17,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      RESULTS_FILE: data/history.json
+      TIMEOUT: "5"
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -30,10 +35,18 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run uptime checker
-        env:
-          RESULTS_FILE: data/history.json
-          TIMEOUT: "5"
         run: python check.py
+
+      - name: Send alerts when a status changes
+        if: always()
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          STATUS_PAGE_URL: https://parth-2006.github.io/uptimewatch/
+        run: python notify.py
+
+      - name: Build status page
+        if: always()
+        run: python build_page.py
 
       - name: Commit results
         if: always()          # runs even when the checker exits with 1 (a site is down)
@@ -48,3 +61,21 @@ jobs:
             git pull --rebase
             git push
           fi
+
+      - name: Upload status page
+        if: always()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: check
+    if: always() && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,8 @@
+{
+  "https://example.com": "UP",
+  "https://github.com": "UP",
+  "https://httpbin.org/status/404": "DOWN",
+  "https://this-site-does-not-exist-12345.com": "DOWN",
+  "https://www.google.com": "UP",
+  "https://www.python.org": "UP"
+}

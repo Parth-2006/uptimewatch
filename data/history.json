@@ -1150,5 +1150,37 @@
     "status_code": 200,
     "response_time_ms": 32,
     "error": null
+  },
+  {
+    "timestamp": "2026-12-25T00:28:25+00:00",
+    "url": "https://www.google.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 72,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-25T00:28:25+00:00",
+    "url": "https://github.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 24,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-25T00:28:25+00:00",
+    "url": "https://www.python.org",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 31,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-25T00:28:25+00:00",
+    "url": "https://example.com",
+    "status": "UP",
+    "status_code": 200,
+    "response_time_ms": 25,
+    "error": null
   }
 ]
